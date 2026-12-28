@@ -133,6 +133,7 @@ input[type=checkbox]:checked{background-color:var(--red);border-color:var(--red)
 <section class="band top"><div class="in two"><div id="pfhead"></div><div><h2>Nível por habilidade</h2><div id="pflv"></div></div></div></section>
 <section class="band"><div class="in"><h2>Status</h2><div class="nums" id="pfnums"></div><div class="how" id="pfstat"></div></div></section>
 <section class="band say"><div class="in two"><div><h2>Programação</h2><div id="pfweek"></div><p class="soft" style="margin-top:14px">Previsão dos próximos 7 dias. Se você faltar um dia, tudo anda junto: nada se acumula.</p></div><div><h2 id="ajuste">Ajustar meu plano</h2><label class="f">Como quer ser chamado<input id="pname" maxlength="40" autocomplete="off"></label>
+<label class="f">Voz das frases<select id="pvoz"><option value="emma">Emma, voz de mulher</option><option value="george">George, voz de homem</option></select></label><button type="button" id="pvozt" style="margin-bottom:16px">Ouvir a voz</button>
 <label class="f">Objetivo<select id="goal"><option value="viagem">Viagem e conversação</option><option value="trabalho">Trabalho</option><option value="series">Entender séries, jogos e conteúdo</option><option value="geral">Um pouco de tudo</option></select></label>
 <label class="f">Tempo que costumo ter<select id="time"><option value="10">10 minutos</option><option value="20">20 minutos</option><option value="40">40 minutos</option><option value="60">60 minutos</option></select></label>
 <label class="f">Nível<select id="level"><option value="">Manter como está</option><option value="1">Iniciante (A1)</option><option value="2">Básico (A2)</option><option value="3">Intermediário (B1)</option><option value="4">Independente (B2)</option><option value="5">Avançado (C1)</option></select></label><p class="soft">O teste do mês ajusta o nível de cada habilidade sozinho.</p><h2 style="margin-top:32px">Conta</h2><p>Você entrou como <b id="conta">conta Google</b>.</p><div class="row"><button id="exp">Baixar cópia do progresso</button><button id="impb">Trazer progresso</button><button class="quiet" id="sair">Sair</button></div><input type="file" id="imp" accept=".json,application/json" hidden><p id="cntmsg" class="soft" role="status" style="margin-top:10px"></p></div></div></section>
@@ -390,7 +391,10 @@ function prof(){if(!ready||!sess){$("pfhead").innerHTML="<p>Carregando seu perfi
  const w=when(),pl=perLesson(),fin=course.done[sess.L],cu=lessonOf(sess.L),up=cl.filter(x=>!course.done[x.id]);
  $("pfweek").innerHTML=Array.from({length:7},(_,i)=>{const d=t+i,l=!i&&fin?cu:up.find(x=>d>=w[x.id]&&d<w[x.id]+pl),rv=Object.values(srs).filter(x=>i?x.d===d:x.d<=d).length,part=l&&pl>1&&w[l.id]!==undefined?`, dia ${d-w[l.id]+1} de ${pl}`:"",stp=!l?[]:l.id===sess.L?rq:steps(l);
   return row(d,i?i===1?"Amanhã":cap(dfmt(d,{weekday:"long"}).replace("-feira","")):"Hoje",plan.time,`${l?`<p><b>Aula ${l.no}: ${esc(l.t.name.toLowerCase())}${part}</b></p><p>${stp.map(x=>x.done?`<s>${esc(x.n.toLowerCase())}</s>`:esc(x.n.toLowerCase())).join(", ")}</p>`:"<p>Revisão livre</p>"}${rv?`<p class="soft">${plural(rv,"cartão para rever","cartões para rever")}</p>`:""}${plan.last&&d===plan.last+28?'<span class="lvl hot">Dia do teste do mês</span>':""}`)}).join("");
- if(document.activeElement!==$("pname"))$("pname").value=plan.name||""}
+ if(document.activeElement!==$("pname"))$("pname").value=plan.name||"";$("pvoz").value=plan.voz==="george"?"george":"emma"}
+$("pvoz").addEventListener("change",e=>{if(!ready)return;plan.voz=e.target.value;savePlan();speak("Could we have the bill, please?")});
+$("pvozt").addEventListener("click",()=>speak("Could we have the bill, please?"));
+self.voz=()=>plan.voz;
 $("pname").addEventListener("change",e=>{if(!ready)return;plan.name=e.target.value.trim();savePlan();prof()});
 /* memorização */
 let queue=[],cur=null,shown=false,last=null,extra=0,typed="";
